@@ -36,13 +36,7 @@ void edge(struct Graph* graph, int iVert, int fVert){
         while(temp->next!=NULL) temp = temp->next;
         temp->next = newNode;
     }
-    newNode = createNode(iVert);
-    if(graph->arr[fVert] == 0) graph->arr[fVert] = newNode;
-    else{
-        struct Node* temp = graph->arr[fVert];
-        while(temp->next!=NULL) temp = temp->next;
-        temp->next = newNode;
-    }
+    
 }
 
 void printGraph(struct Graph* graph){
@@ -57,44 +51,73 @@ void printGraph(struct Graph* graph){
     }
 }
 
-void checkBipartite(struct Graph* graph){
+int *checkBipartite(struct Graph* graph){
     int bipartite = 1;
     int size = graph->vertexes;
-    int arr[size];
-    arr[0] = 0;
+    int* array = malloc(size * sizeof(int));
+    array[0] = 0;
     for(i = 0; i < size; i++){
         struct Node* temp = graph->arr[i];
         while(temp != NULL){
-            if(arr[i] == 0) {
-                if(arr[temp->vertex] == 0){
+            if(array[i] == 0) {
+                if(array[temp->vertex] == 0){
                     bipartite = 0; 
                     break;
-                }
-                arr[temp->vertex] = 1;
+                }array[temp->vertex] = 1;
             }
-            else if (arr[i] == 1) {
-                if(arr[temp->vertex] == 1){
+            else if (array[i] == 1) {
+                if(array[temp->vertex] == 1){
                     bipartite = 0; 
                     break;
-                }
-                arr[temp->vertex] = 0;
+                }array[temp->vertex] = 0;
+            }else if(array[temp->vertex] == 1){
+                if(array[i] == 1){
+                    bipartite = 0;
+                    break;
+                }array[i] = 0;
+            }else if (array[temp->vertex] == 0){
+                if(array[i] == 0){
+                    bipartite = 0;
+                    break;
+                }array[i] = 1;
             }
+            
             temp = temp->next;
         }
     }
+    for(i = 0; i < size; i++) printf("%d ", array[i]);
+    if(bipartite == 0) printf("BOOO");
+    return array;
+}
 
-    if(bipartite) printf("This is a Bipartite Graph\n");
-    else printf("This is not a Bipartite Graph\n");
+void bipartiteSplitter(struct Graph* graph){
+    int *array = checkBipartite(graph);
+    int *grpU = malloc(graph->vertexes * sizeof(*grpU));
+    int *grpV = malloc(graph->vertexes * sizeof(*grpV));
+    int uCount = 0, vCount = 0;
+    printf("\n");
+    for(i = 0; i < graph->vertexes; i++){
+        if(array[i] == 0) grpU[uCount++] = i;
+        else if(array[i] == 1) grpV[vCount++] = i;
+    }
+
+    for(i = 0; i < uCount; i++){
+        printf("%d  %d\n", grpU[i], grpV[i]);
+    }
 }
 
 int main(){
-    struct Graph* graph = createGraph(3);
+    struct Graph* graph = createGraph(6);
     edge(graph, 0, 1);
     edge(graph, 0, 2);
-    edge(graph, 1, 2);
+    edge(graph, 3, 1);
+    edge(graph, 3, 2);
+    edge(graph, 3, 4);
+    edge(graph, 5, 4);
 
     printGraph(graph);
-    checkBipartite(graph);
+    //checkBipartite(graph);
+    bipartiteSplitter(graph);
 
     return 0;
 }
